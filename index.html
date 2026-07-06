@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rifa Solidária · Ponte Triângulo</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" />
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+
+  .rifa-app {
+    min-height: 100vh;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: #111111;
+    background: radial-gradient(circle at 15% 8%, #1A1A1A 0%, #111111 55%, #000000 100%);
+  }
+  .rifa-loading { display: flex; align-items: center; justify-content: center; }
+  .loading-text { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  .page-inner { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1rem; }
+
+  .eyebrow { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; }
+  .txt-pink { color: #E0448A; }
+  .txt-muted { color: #8A8A8A; }
+
+  .card { border-radius: 1rem; overflow: hidden; }
+  .paper {
+    background: #FFFFFF;
+    background-image: linear-gradient(90deg, rgba(224,68,138,0.05) 1px, transparent 1px);
+    background-size: 22px 100%;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.55), 0 0 0 1px rgba(224,68,138,0.18);
+  }
+
+  .section { padding: 1.25rem 1.5rem; }
+  @media (min-width: 640px) { .section { padding-left: 2.5rem; padding-right: 2.5rem; } }
+
+  .header-block { padding-top: 2rem; padding-bottom: 1.5rem; }
+  .hero-title { font-family: 'Fraunces', serif; font-size: 2.6rem; line-height: 1.1; font-weight: 600; margin: 0.25rem 0 0 0; }
+  @media (max-width: 640px) { .hero-title { font-size: 1.9rem; } }
+  .subtitle { margin-top: 0.5rem; font-size: 0.875rem; }
+  .price-line { margin-top: 0.35rem; font-size: 0.9rem; color: #111111; }
+  .price-line strong { color: #E0448A; }
+
+  .stat-row { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; font-family: 'Space Mono', monospace; font-size: 0.75rem; }
+  .pill { padding: 0.4rem 0.9rem; border-radius: 999px; }
+  .pill-solid { background: #111111; color: #FFFFFF; }
+  .pill-outline { border: 1px solid rgba(17,17,17,0.4); }
+
+  .pix-box {
+    margin-top: 1rem; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+    width: 100%; text-align: left; background: #FBE7F1; border: 1px dashed #E0448A;
+    border-radius: 0.7rem; padding: 0.7rem 1rem; cursor: pointer; transition: background-color 0.12s ease;
+  }
+  .pix-box:hover { background: #F7D5E7; }
+  .pix-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #C22E75; }
+  .pix-key { font-weight: 600; font-size: 0.9rem; color: #111111; }
+  .pix-action { margin-left: auto; font-size: 0.75rem; font-weight: 600; color: #E0448A; }
+
+  .punch-line {
+    height: 14px;
+    background-image: radial-gradient(circle, #111111 4px, transparent 4.5px);
+    background-size: 22px 14px; background-position: center; background-repeat: repeat-x;
+  }
+
+  .toolbar { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 1.25rem; padding-bottom: 1.25rem; }
+  @media (min-width: 640px) { .toolbar { flex-direction: row; align-items: center; justify-content: space-between; } }
+
+  .filter-group { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.875rem; font-weight: 500;
+    border: 1px solid rgba(17,17,17,0.3); background: transparent; color: #111111;
+    transition: background-color 0.12s ease; cursor: pointer;
+  }
+  .filter-btn:hover { background: rgba(17,17,17,0.05); }
+  .filter-btn-active, .filter-btn-active:hover { background: #111111; color: #FFFFFF; border-color: #111111; }
+
+  .input-field {
+    width: 100%; padding: 0.5rem 0.85rem; border-radius: 0.6rem; border: 1px solid rgba(17,17,17,0.2);
+    background: #FFFFFF; font-size: 0.875rem; color: #111111; margin-bottom: 0.75rem;
+  }
+  .input-field::placeholder { color: #B0A0A8; }
+  .input-field:focus { outline: none; border-color: #E0448A; box-shadow: 0 0 0 3px rgba(224,68,138,0.25); }
+  .search-field { max-width: 20rem; border-radius: 999px; margin-bottom: 0; }
+  .input-field-tight { margin-bottom: 1.25rem; }
+  .input-field-narrow { width: 6rem; }
+
+  .btn {
+    padding: 0.5rem 1.1rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600;
+    border: none; cursor: pointer; transition: opacity 0.12s ease, background-color 0.12s ease;
+  }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn-sm { padding: 0.4rem 0.9rem; }
+  .btn-pink { background: #E0448A; color: #FFFFFF; }
+  .btn-pink:hover { background: #C22E75; }
+  .btn-ink { background: #111111; color: #FFFFFF; }
+  .btn-ink:hover { background: #2A2A2A; }
+  .btn-pink-outline { background: transparent; color: #E0448A; border: 1px solid #E0448A; }
+  .btn-pink-outline:hover { background: rgba(224,68,138,0.1); }
+  .btn-ghost { background: transparent; color: #8A8A8A; }
+  .btn-ghost:hover { color: #111111; }
+
+  .error-text { font-size: 0.875rem; color: #E0448A; font-weight: 500; margin-bottom: 0.75rem; }
+
+  .winner-card { background: #111111; color: #FFFFFF; border-radius: 0.85rem; padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .winner-number { font-family: 'Space Mono', monospace; font-size: 1.9rem; font-weight: 700; color: #E0448A; }
+  .winner-text { font-size: 0.875rem; }
+  .winner-buyer { font-weight: 600; }
+  .winner-contact { opacity: 0.7; }
+
+  .range-details { font-size: 0.875rem; }
+  .range-summary { cursor: pointer; color: #8A8A8A; width: fit-content; }
+  .range-summary:hover { color: #111111; }
+  .range-editor { margin-top: 0.5rem; display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
+  .field-label-sm { display: block; font-size: 0.75rem; color: #8A8A8A; margin-bottom: 0.25rem; }
+
+  .grid-section { padding-bottom: 2.5rem; }
+  .empty-text { color: #8A8A8A; font-size: 0.875rem; padding: 2.5rem 0; text-align: center; }
+
+  .ticket-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 0.75rem; }
+  .ticket-cell {
+    position: relative; background: #FFFFFF; border: 1px solid rgba(224,68,138,0.5); border-radius: 0.5rem;
+    padding: 0.6rem 0.5rem 0.6rem 0.75rem; text-align: left; cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  }
+  .ticket-cell::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+    background-image: radial-gradient(circle, rgba(17,17,17,0.35) 1.6px, transparent 2px);
+    background-size: 6px 9px; background-repeat: repeat-y;
+  }
+  .ticket-cell:hover { transform: translateY(-3px); box-shadow: 0 10px 16px -8px rgba(17,17,17,0.35); border-color: #E0448A; }
+  .ticket-cell:focus-visible { outline: 2px solid #E0448A; outline-offset: 2px; }
+  .ticket-cell.sold { background: linear-gradient(160deg, #FFFFFF 60%, #FBE7F1 100%); border-color: #E0448A; }
+  .ticket-number { display: block; font-family: 'Space Mono', monospace; font-size: 1rem; font-weight: 700; color: #111111; }
+  .ticket-buyer { display: block; font-size: 10px; margin-top: 0.15rem; color: #333333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticket-free { display: block; font-size: 10px; margin-top: 0.15rem; color: #B0A0A8; }
+
+  .seal {
+    position: absolute; top: -8px; right: -8px; width: 26px; height: 26px; border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #F07AAE, #C22E75 70%); border: 2px solid #E0448A;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .seal svg { width: 12px; height: 12px; }
+
+  .footnote { text-align: center; font-size: 10px; color: rgba(255,255,255,0.4); margin-top: 1rem; font-family: 'Space Mono', monospace; letter-spacing: 0.12em; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; padding: 0 1rem; z-index: 50; }
+  .modal-card { border-radius: 1rem; max-width: 24rem; width: 100%; padding: 1.75rem; }
+  .modal-number { font-family: 'Space Mono', monospace; font-size: 2.25rem; font-weight: 700; margin: 0 0 1.25rem 0; }
+  .field-label { display: block; font-size: 0.75rem; font-weight: 600; color: #333333; margin-bottom: 0.25rem; }
+  .modal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ticket-cell, .btn, .filter-btn, .loading-text { transition: none; animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+const STORAGE_KEY = "rifa-ponte-triangulo";
+const DEFAULT_START = 1;
+const DEFAULT_END = 550;
+const PIX_KEY = "pontetriangulo@gmail.com";
+const TICKET_PRICE = "R$ 10,00";
+
+function pad(n, width) {
+  return String(n).padStart(width, "0");
+}
+
+function formatPhone(value) {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 7) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
+  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return null;
+}
+
+function saveData(tickets, range) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ tickets, range }));
+  } catch (e) {}
+}
+
+function RifaApp() {
+  const initial = loadData();
+  const [range, setRange] = useState(initial?.range || { start: DEFAULT_START, end: DEFAULT_END });
+  const [tickets, setTickets] = useState(initial?.tickets || {});
+  const [filter, setFilter] = useState("todos");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(null);
+  const [draft, setDraft] = useState({ buyer: "", contact: "", seller: "" });
+  const [winner, setWinner] = useState(null);
+  const [drawing, setDrawing] = useState(false);
+  const [error, setError] = useState("");
+  const [pixCopied, setPixCopied] = useState(false);
+  const drawTimer = useRef(null);
+
+  useEffect(() => () => clearTimeout(drawTimer.current), []);
+
+  const persist = (nextTickets, nextRange) => saveData(nextTickets, nextRange);
+
+  async function copyPixKey() {
+    try {
+      await navigator.clipboard.writeText(PIX_KEY);
+      setPixCopied(true);
+      setTimeout(() => setPixCopied(false), 2000);
+    } catch (e) {
+      setError("Não consegui copiar. Copie manualmente: " + PIX_KEY);
+    }
+  }
+
+  const total = range.end - range.start + 1;
+  const width = String(range.end).length;
+
+  const numbers = useMemo(() => {
+    const arr = [];
+    for (let i = range.start; i <= range.end; i++) arr.push(i);
+    return arr;
+  }, [range]);
+
+  const soldCount = Object.values(tickets).filter((t) => t.status === "sold").length;
+  const availableCount = total - soldCount;
+
+  const sellers = useMemo(() => {
+    const set = new Set();
+    Object.values(tickets).forEach((t) => t.seller && set.add(t.seller));
+    return Array.from(set);
+  }, [tickets]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return numbers.filter((n) => {
+      const t = tickets[n];
+      const isSold = t && t.status === "sold";
+      if (filter === "vendidos" && !isSold) return false;
+      if (filter === "disponiveis" && isSold) return false;
+      if (!q) return true;
+      const numStr = pad(n, width);
+      const buyer = (t && t.buyer ? t.buyer : "").toLowerCase();
+      const contact = (t && t.contact ? t.contact : "").toLowerCase();
+      const seller = (t && t.seller ? t.seller : "").toLowerCase();
+      return numStr.includes(q) || buyer.includes(q) || contact.includes(q) || seller.includes(q);
+    });
+  }, [numbers, tickets, filter, query, width]);
+
+  function openTicket(n) {
+    setWinner(null);
+    setSelected(n);
+    const t = tickets[n];
+    setDraft({ buyer: t?.buyer || "", contact: t?.contact || "", seller: t?.seller || "" });
+  }
+
+  function closeModal() {
+    setSelected(null);
+    setDraft({ buyer: "", contact: "", seller: "" });
+    setError("");
+  }
+
+  function markSold() {
+    const buyer = draft.buyer.trim();
+    const seller = draft.seller.trim();
+    if (!buyer) { setError("Digite o nome de quem comprou."); return; }
+    if (!seller) { setError("Digite quem vendeu esse número."); return; }
+    setError("");
+    const next = { ...tickets, [selected]: { status: "sold", buyer, contact: draft.contact.trim(), seller } };
+    setTickets(next);
+    persist(next, range);
+    closeModal();
+  }
+
+  function markAvailable() {
+    const next = { ...tickets };
+    delete next[selected];
+    setTickets(next);
+    persist(next, range);
+    closeModal();
+  }
+
+  function applyRange(newStart, newEnd) {
+    if (!newStart || !newEnd || newEnd < newStart) { setError("Faixa de números inválida."); return; }
+    setError("");
+    const nextRange = { start: newStart, end: newEnd };
+    setRange(nextRange);
+    persist(tickets, nextRange);
+  }
+
+  function drawWinner() {
+    const soldNumbers = numbers.filter((n) => tickets[n]?.status === "sold");
+    if (soldNumbers.length === 0) { setError("Ainda não há nenhum número vendido para sortear."); return; }
+    setError("");
+    setWinner(null);
+    setDrawing(true);
+    let ticks = 0;
+    const maxTicks = 20;
+    const roll = () => {
+      ticks++;
+      const n = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
+      setWinner({ number: n, ...tickets[n], spinning: true });
+      if (ticks < maxTicks) {
+        drawTimer.current = setTimeout(roll, 55 + ticks * 11);
+      } else {
+        const finalN = soldNumbers[Math.floor(Math.random() * soldNumbers.length)];
+        setWinner({ number: finalN, ...tickets[finalN], spinning: false });
+        setDrawing(false);
+      }
+    };
+    roll();
+  }
+
+  return (
+    <div className="rifa-app">
+      <div className="page-inner">
+        <div className="paper card">
+          <div className="section header-block">
+            <p className="eyebrow txt-pink">RIFA SOLIDÁRIA</p>
+            <h1 className="hero-title">Ponte Triângulo</h1>
+            <p className="subtitle txt-muted">{total.toLocaleString("pt-BR")} números à venda</p>
+            <p className="price-line">cada número: <strong>{TICKET_PRICE}</strong></p>
+            <div className="stat-row">
+              <span className="pill pill-solid">{soldCount} vendidos</span>
+              <span className="pill pill-outline">{availableCount} disponíveis</span>
+            </div>
+            <button onClick={copyPixKey} className="pix-box" title="Copiar chave Pix">
+              <span className="pix-label">Chave Pix</span>
+              <span className="pix-key">{PIX_KEY}</span>
+              <span className="pix-action">{pixCopied ? "Copiado ✓" : "Copiar"}</span>
+            </button>
+          </div>
+
+          <div className="punch-line" />
+
+          <div className="section toolbar">
+            <div className="filter-group">
+              {[
+                { key: "todos", label: "Todos" },
+                { key: "disponiveis", label: "Disponíveis" },
+                { key: "vendidos", label: "Vendidos" },
+              ].map((f) => (
+                <button
+                  key={f.key}
+                  onClick={() => setFilter(f.key)}
+                  className={"filter-btn " + (filter === f.key ? "filter-btn-active" : "")}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar número, comprador, contato ou vendedor…"
+              className="input-field search-field"
+            />
+            <button onClick={drawWinner} disabled={drawing} className="btn btn-pink">
+              {drawing ? "Sorteando…" : "Sortear vencedor"}
+            </button>
+          </div>
+
+          {error && (
+            <div className="section"><p className="error-text">{error}</p></div>
+          )}
+
+          {winner && (
+            <div className="section">
+              <div className="winner-card">
+                <span className="winner-number">{pad(winner.number, width)}</span>
+                <span className="winner-text">
+                  {winner.spinning ? "sorteando…" : (
+                    <>
+                      <span className="winner-buyer">{winner.buyer}</span> é o número premiado! 🎉
+                      {winner.contact && <span className="winner-contact"> · {winner.contact}</span>}
+                    </>
+                  )}
+                </span>
+              </div>
+            </div>
+          )}
+
+          <details className="section range-details">
+            <summary className="range-summary">
+              Ajustar faixa de números (atual: {pad(range.start, width)} a {pad(range.end, width)})
+            </summary>
+            <RangeEditor range={range} onApply={applyRange} />
+          </details>
+
+          <div className="section grid-section">
+            {filtered.length === 0 ? (
+              <p className="empty-text">Nenhum número encontrado com esse filtro.</p>
+            ) : (
+              <div className="ticket-grid">
+                {filtered.map((n) => {
+                  const t = tickets[n];
+                  const isSold = t?.status === "sold";
+                  return (
+                    <button
+                      key={n}
+                      onClick={() => openTicket(n)}
+                      className={"ticket-cell " + (isSold ? "sold" : "")}
+                      title={isSold ? "Vendido para " + t.buyer : "Disponível"}
+                    >
+                      <span className="ticket-number">{pad(n, width)}</span>
+                      {isSold ? (
+                        <span className="ticket-buyer">{t.buyer}</span>
+                      ) : (
+                        <span className="ticket-free">livre</span>
+                      )}
+                      {isSold && (
+                        <span className="seal">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3">
+                            <path d="M4 12l5 5L20 6" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <p className="footnote">OS DADOS FICAM SALVOS SÓ NESTE NAVEGADOR</p>
+      </div>
+
+      {selected !== null && (
+        <div className="modal-overlay" onClick={closeModal}>
+          <div className="paper modal-card" onClick={(e) => e.stopPropagation()}>
+            <p className="eyebrow txt-pink">NÚMERO</p>
+            <h2 className="modal-number">{pad(selected, width)}</h2>
+
+            <label className="field-label">Comprador(a)</label>
+            <input
+              autoFocus
+              value={draft.buyer}
+              onChange={(e) => setDraft({ ...draft, buyer: e.target.value })}
+              placeholder="Nome de quem comprou"
+              className="input-field"
+            />
+
+            <label className="field-label">Contato</label>
+            <input
+              value={draft.contact}
+              onChange={(e) => setDraft({ ...draft, contact: formatPhone(e.target.value) })}
+              placeholder="(00) 00000-0000"
+              inputMode="numeric"
+              className="input-field"
+            />
+
+            <label className="field-label">Vendido por</label>
+            <input
+              value={draft.seller}
+              onChange={(e) => setDraft({ ...draft, seller: e.target.value })}
+              placeholder="Quem vendeu esse número"
+              list="sellers-list"
+              className="input-field input-field-tight"
+              onKeyDown={(e) => e.key === "Enter" && markSold()}
+            />
+            <datalist id="sellers-list">
+              {sellers.map((s) => <option key={s} value={s} />)}
+            </datalist>
+
+            {error && <p className="error-text">{error}</p>}
+
+            <div className="modal-actions">
+              <button onClick={markSold} className="btn btn-ink">Marcar como vendido</button>
+              {tickets[selected] && (
+                <button onClick={markAvailable} className="btn btn-pink-outline">Liberar número</button>
+              )}
+              <button onClick={closeModal} className="btn btn-ghost">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function RangeEditor({ range, onApply }) {
+  const [start, setStart] = useState(range.start);
+  const [end, setEnd] = useState(range.end);
+
+  useEffect(() => { setStart(range.start); setEnd(range.end); }, [range]);
+
+  return (
+    <div className="range-editor">
+      <div>
+        <label className="field-label-sm">Início</label>
+        <input type="number" value={start} onChange={(e) => setStart(Number(e.target.value))} className="input-field input-field-narrow" />
+      </div>
+      <div>
+        <label className="field-label-sm">Fim</label>
+        <input type="number" value={end} onChange={(e) => setEnd(Number(e.target.value))} className="input-field input-field-narrow" />
+      </div>
+      <button onClick={() => onApply(start, end)} className="btn btn-ink btn-sm">Aplicar</button>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<RifaApp />);
+</script>
+</body>
+</html>
